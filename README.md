@@ -1,298 +1,106 @@
-# 🚀 Customer Transaction Segmentation & Classification Pipeline
+# Customer Transaction Segmentation & Classification
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Pandas](https://img.shields.io/badge/Pandas-150458.svg?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-013243.svg?logo=numpy&logoColor=white)](https://numpy.org/)
-[![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626.svg?logo=jupyter&logoColor=white)](https://jupyter.org/)
-[![Dicoding Indonesia](https://img.shields.io/badge/Dicoding-BMLP%20Project-002F6C.svg)](https://www.dicoding.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+![Program](https://img.shields.io/badge/Dicoding-Belajar_Machine_Learning_untuk_Pemula-2F81F7?style=flat-square)
+![Python](https://img.shields.io/badge/Python-scikit--learn-555555?style=flat-square&logo=scikitlearn&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-555555?style=flat-square&logo=jupyter&logoColor=white)
 
-> **Proyek Akhir: Belajar Machine Learning untuk Pemula (BMLP)** — Dicoding Indonesia  
-> Mengembangkan pipeline analitik berbasis Machine Learning *end-to-end*: segmentasi pola transaksi nasabah perbankan (*Unsupervised Learning*) dan pemodelan prediktif klasifikasi segmen (*Supervised Learning*).
+Segmentasi nasabah bank berdasarkan pola transaksi dengan K-Means, lalu klasifikasi segmen tersebut dengan model supervised. Model terbaik (Random Forest hasil tuning) mencapai akurasi **0,99** pada data uji.
 
----
+| | |
+|---|---|
+| **Program** | Dicoding — Belajar Machine Learning untuk Pemula (BMLP) |
+| **Jenis** | Individu |
+| **Tautan** | — |
 
-## 📌 Daftar Isi
+## Ringkasan
 
-1. [Ringkasan Proyek](#-ringkasan-proyek)
-2. [Arsitektur & Alur Kerja Pipeline](#-arsitektur--alur-kerja-pipeline)
-3. [Struktur Repositori](#-struktur-repositori)
-4. [Dataset & Fitur](#-dataset--fitur)
-5. [Tahapan Eksperimen & Analisis](#-tahapan-eksperimen--analisis)
-   - [A. Notebook Clustering (Unsupervised Learning)](#a-notebook-clustering-unsupervised-learning)
-   - [B. Notebook Klasifikasi (Supervised Learning)](#b-notebook-klasifikasi-supervised-learning)
-6. [Profil Klaster & Wawasan Bisnis](#-profil-klaster--wawasan-bisnis)
-7. [Hasil Evaluasi Model](#-hasil-evaluasi-model)
-8. [Artefak Model & Dataset](#-artefak-model--dataset)
-9. [Panduan Instalasi & Menjalankan Proyek](#-panduan-instalasi--menjalankan-proyek)
-10. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-11. [Checklist Kriteria Submission](#-checklist-kriteria-submission)
-12. [Lisensi & Kontribusi](#-lisensi--kontribusi)
+Proyek ini terdiri dari dua notebook yang saling terhubung. Notebook pertama mengelompokkan transaksi nasabah tanpa label (*unsupervised learning*). Hasil klasternya kemudian dipakai sebagai label `Target` untuk melatih model klasifikasi di notebook kedua (*supervised learning*).
 
----
+**Pertanyaan / tujuan analisis:**
 
-## 📖 Ringkasan Proyek
+1. Segmen nasabah apa saja yang terbentuk dari pola transaksi, demografi, dan saldo rekening?
+2. Seberapa akurat model klasifikasi dapat memprediksi segmen nasabah baru?
 
-Dalam industri perbankan dan layanan finansial, memahami perilaku nasabah melalui data riwayat transaksi sangat krusial untuk:
-- Personalisasi penawaran produk perbankan.
-- Identifikasi profil risiko dan pola transaksi nasabah.
-- Optimalisasi alokasi kanal perbankan (ATM, Online, Branch).
+## Dataset
 
-Proyek ini mengintegrasikan dua pendekatan Machine Learning:
-1. **Unsupervised Learning (Clustering)**:
-   - Mengelompokkan nasabah berdasarkan karakteristik demografis, saldo rekening, dan perilaku transaksional tanpa label awal menggunakan algoritma **K-Means Clustering** yang diperkuat analisis **Elbow Method** dan **Silhouette Score**, serta reduksi dimensi dengan **Principal Component Analysis (PCA)**.
-   - Hasil klaster kemudian ditetapkan sebagai fitur target (`Target`).
-2. **Supervised Learning (Classification)**:
-   - Membangun model prediktif untuk mengklasifikasikan nasabah atau transaksi baru ke dalam segmen/klaster yang telah terbentuk.
-   - Menggunakan model dasar **Decision Tree Classifier**, melakukan eksplorasi model alternatif, serta mengoptimalkan performa melalui **Hyperparameter Tuning**.
+| | |
+|---|---|
+| **Sumber** | Dataset transaksi bank dari Dicoding (dimuat langsung dari URL di notebook) |
+| **Cakupan** | 2.512 transaksi; 1.945 baris tersisa setelah pembersihan |
+| **Fitur utama** | `TransactionAmount`, `TransactionType`, `Location`, `Channel`, `CustomerAge`, `CustomerOccupation`, `TransactionDuration`, `LoginAttempts`, `AccountBalance` |
 
----
-
-## 🔄 Arsitektur & Alur Kerja Pipeline
-
-Berikut adalah gambaran alur kerja dari data mentah hingga penyimpanan model teroptimasi:
-
-```mermaid
-flowchart TD
-    A[Raw Transaction Data] --> B[Data Preprocessing & Cleaning]
-    B --> B1[Handling Missing Values & Duplicates]
-    B1 --> B2[Drop Identifiers Date, ID, IP Address]
-    B2 --> B3[Label Encoding & Outlier Removal]
-    B3 --> B4[StandardScaler & Age Binning]
-    
-    B4 --> C[Unsupervised Learning: Clustering]
-    C --> C1[Elbow Method & Silhouette Score Analysis]
-    C1 --> C2[K-Means Clustering & PCA]
-    C2 --> C3[Cluster Profiling & Inverse Transformation]
-    C3 --> D[data_clustering.csv with Target Label]
-    
-    D --> E[Supervised Learning: Classification]
-    E --> E1[Train-Test Split]
-    E1 --> E2[Baseline: Decision Tree Classifier]
-    E1 --> E3[Model Exploration scikit-learn]
-    E2 & E3 --> E4[Hyperparameter Tuning]
-    E4 --> F[Model Evaluation: Accuracy, Precision, Recall, F1]
-    F --> G[Saved Models .h5]
-```
-
----
-
-## 📂 Struktur Repositori
-
-Struktur file dan folder dalam proyek ini disusun sesuai dengan ketentuan submission:
+## Struktur Repositori
 
 ```text
 .
-├── [Clustering]_Submission_Akhir_BMLP_Your_Name.ipynb   # Notebook proses clustering (K-Means & PCA)
-├── [Klasifikasi]_Submission_Akhir_BMLP_Your_Name.ipynb  # Notebook proses klasifikasi (Decision Tree & Tuning)
-├── model_clustering.h5                                  # Model K-Means Clustering yang tersimpan (Mandatory)
-├── PCA_model_clustering.h5                              # Model PCA Clustering (Opsional / Skilled)
-├── decision_tree_model.h5                               # Model dasar Decision Tree Classifier (Mandatory)
-├── explore_<Nama Algoritma>_classification.h5           # Model klasifikasi eksplorasi (Opsional)
-├── tuning_classification.h5                             # Model klasifikasi hasil hyperparameter tuning (Opsional)
-├── data_clustering.csv                                  # Dataset hasil preprocessing + label Target (Mandatory)
-├── data_clustering_inverse.csv                          # Dataset klaster dalam skala nilai asli (Opsional)
-├── Beberapa poin ini perlu diperhatika.txt               # Panduan ketentuan & rubrik submission Dicoding
-└── README.md                                            # Dokumentasi lengkap proyek
+├── [Clustering]_Submission_Akhir_BMLP_Gabriel_Jel_Blessly.ipynb   # Notebook clustering (K-Means & PCA)
+├── [Klasifikasi]_Submission_Akhir_BMLP_Gabriel_Jel_Blessly.ipynb  # Notebook klasifikasi
+├── data_clustering.csv                       # Data hasil preprocessing + label Target
+├── data_clustering_inverse.csv               # Data klaster dalam skala nilai asli
+├── model_clustering.h5                       # Model K-Means
+├── PCA_model_clustering.h5                   # Model K-Means pada 2 komponen PCA
+├── decision_tree_model.h5                    # Model Decision Tree (baseline)
+├── explore__NAMA ALGORITMA-MU__classification.h5  # Model eksplorasi (Random Forest)
+├── tuning_classification.h5                  # Model Random Forest hasil tuning
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
----
+## Metodologi
 
-## 📊 Dataset & Fitur
+**Clustering**
 
-Dataset yang digunakan merekam atribut perilaku transaksi dan informasi demografis nasabah:
+1. **Pembersihan data**: menghapus nilai kosong dan duplikat, serta membuang kolom ID, alamat, dan tanggal.
+2. **Preprocessing**: *label encoding* fitur kategorikal, penghapusan outlier dengan metode IQR, standardisasi dengan `StandardScaler`, dan *binning* usia menjadi `AgeGroup` (Rendah, Sedang, Tinggi).
+3. **Pemodelan**: menentukan jumlah klaster dengan `KElbowVisualizer` (metrik silhouette), lalu melatih K-Means dengan 3 klaster. Model kedua dilatih pada data hasil reduksi PCA 2 komponen.
+4. **Interpretasi**: mengembalikan data ke skala asli (*inverse transform*) dan menyusun profil tiap klaster.
 
-| Nama Fitur | Tipe Data | Deskripsi |
-| :--- | :--- | :--- |
-| `TransactionAmount` | Numerik (Float) | Nominal transaksi yang dilakukan nasabah. |
-| `TransactionType` | Kategorikal | Jenis transaksi: `Debit` atau `Credit`. |
-| `Location` | Kategorikal | Kota/wilayah lokasi terjadinya transaksi. |
-| `Channel` | Kategorikal | Kanal perbankan yang digunakan (`ATM`, `Online`, `Branch`). |
-| `CustomerAge` | Numerik (Float) | Usia nasabah saat melakukan transaksi. |
-| `CustomerOccupation` | Kategorikal | Profesi nasabah (Doctor, Engineer, Student, Retired, dll.). |
-| `TransactionDuration` | Numerik (Float) | Durasi waktu penyelesaian transaksi (dalam detik). |
-| `LoginAttempts` | Numerik (Float) | Jumlah percobaan login sebelum transaksi berhasil. |
-| `AccountBalance` | Numerik (Float) | Saldo total rekening nasabah. |
-| `AgeGroup` | Kategorikal (Binned) | Pengelompokan usia nasabah: `Rendah`, `Sedang`, `Tinggi`. |
-| `Target` | Diskrit (Integer) | Label klaster hasil segmentasi K-Means (`0`, `1`, `2`). |
+**Klasifikasi**
 
----
+1. **Data splitting**: 80% data latih (1.556 baris) dan 20% data uji (389 baris) dengan stratifikasi label.
+2. **Baseline**: Decision Tree.
+3. **Eksplorasi**: Random Forest.
+4. **Hyperparameter tuning**: `GridSearchCV` (5-fold) pada Random Forest untuk `max_depth`, `min_samples_split`, dan `n_estimators`.
 
-## ⚙️ Tahapan Eksperimen & Analisis
+## Hasil Utama
 
-### A. Notebook Clustering (Unsupervised Learning)
+**Clustering:** K-Means dengan 3 klaster menghasilkan *silhouette score* **0,496**.
 
-Sesuai urutan code cell instruksi wajib:
+| Profil klaster (skala asli) | Klaster 0 | Klaster 1 | Klaster 2 |
+|---|---|---|---|
+| Rata-rata nilai transaksi | 254,56 | 258,21 | 257,29 |
+| Rata-rata usia | 44,8 | 43,9 | 45,4 |
+| Rata-rata durasi transaksi (detik) | 119,7 | 117,3 | 120,7 |
+| Rata-rata saldo rekening | 5.001,21 | 5.109,80 | 5.170,92 |
+| Pekerjaan dominan | Student | Student | Engineer |
+| Kelompok usia dominan | Rendah | Rendah | Sedang |
 
-1. **Import Library**:
-   - Memuat library inti: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `yellowbrick`, dan `joblib`.
-2. **Data Loading & Inspection**:
-   - Memeriksa struktur awal data melalui `.head()`, `.info()`, dan `.describe()`.
-   - Mengamati korelasi antar fitur numerik dan distribusi histogram data.
-3. **Data Cleaning & Handling Redundant Features**:
-   - Mendeteksi dan menangani *missing values* (`isnull().sum()`) dan data duplikat (`duplicated().sum()`).
-   - Melakukan penghapusan kolom yang tidak relevan untuk pemodelan: kolom tanggal (`Date`), identitas unik (`id`), dan alamat jaringan (`IP Address`).
-4. **Feature Engineering & Preprocessing**:
-   - **Label Encoding**: Mengubah fitur kategorikal ke dalam representasi numerik menggunakan `LabelEncoder()`.
-   - **Outlier Handling**: Menghapus data pencilan (*outliers*) yang berpotensi mendistorsi *centroid* klaster.
-   - **Feature Scaling**: Menstandarisasi fitur numerik ke rentang skala seragam ($\mu=0, \sigma=1$) menggunakan `StandardScaler()`.
-   - **Feature Binning**: Melakukan kategorisasi fitur numerik umur menjadi kelompok usia (`AgeGroup`).
-   - Verifikasi akhir dataset menggunakan `.columns.tolist()` dan `.describe()`.
-5. **Clustering Modeling & Evaluation**:
-   - **Elbow Method & KElbowVisualizer**: Menentukan jumlah klaster optimal ($k$) dengan mengevaluasi kurva inersia / distorsi.
-   - **K-Means Clustering**: Membangun model pengelompokan berdasarkan $k$ terpilih.
-   - **Silhouette Score**: Mengukur kerapatan dan pemisahan antar klaster (*separation & cohesion*).
-   - **PCA (Principal Component Analysis)**: Mereduksi dimensi untuk visualisasi klaster 2D dan perbandingan representasi variansi data.
-   - Penyimpanan model: `model_clustering.h5` dan `PCA_model_clustering.h5`.
-6. **Cluster Profiling & Data Inversion**:
-   - Menambahkan kolom hasil klaster sebagai `Target`.
-   - Melakukan *inverse transform* pada fitur numerik (`scaler.inverse_transform`) dan fitur kategorikal (`encoder.inverse_transform`) untuk mengembalikan data ke rentang nilai asli.
-   - Melakukan analisis deskriptif (mean, min, max untuk numerik, serta modus untuk kategorikal) pada data asli untuk menginterpretasi persona setiap segmen.
-   - Menyimpan data: `data_clustering.csv` dan `data_clustering_inverse.csv`.
+Rata-rata fitur numerik antarklaster relatif mirip, sehingga pembeda utama klaster ada pada fitur kategorikal seperti pekerjaan dan kelompok usia.
 
----
+**Klasifikasi (data uji, 389 baris):**
 
-### B. Notebook Klasifikasi (Supervised Learning)
+| Model | Akurasi | F1-score (macro) |
+|---|---|---|
+| Decision Tree (baseline) | 0,96 | 0,95 |
+| Random Forest | 0,99 | 0,99 |
+| Random Forest + GridSearchCV | **0,99** | **0,99** |
 
-Sesuai urutan code cell instruksi wajib:
+## Cara Menjalankan
 
-1. **Import Library & Data Loading**:
-   - Memuat dataset hasil clustering (`data_clustering.csv`) yang telah memiliki kolom label `Target`.
-2. **Data Splitting**:
-   - Membagi data menjadi *train set* dan *test set* menggunakan `train_test_split()` dengan alokasi proporsional dan *stratification* label target.
-3. **Baseline Model (Decision Tree Classifier)**:
-   - Melatih model Decision Tree sebagai tolok ukur awal.
-   - Menyimpan model dasar: `decision_tree_model.h5`.
-4. **Model Exploration**:
-   - Mengeksplorasi algoritma klasifikasi *scikit-learn* lainnya (misalnya `RandomForestClassifier`, `GradientBoostingClassifier`, atau `LogisticRegression`).
-   - Menyimpan model eksplorasi: `explore_<Nama Algoritma>_classification.h5`.
-5. **Evaluasi Multi-Metrik**:
-   - Menghitung metrik performa utama: **Accuracy**, **Precision**, **Recall**, dan **F1-Score**.
-6. **Hyperparameter Tuning**:
-   - Melakukan optimasi parameter model (seperti `max_depth`, `min_samples_split`, `n_estimators`, `criterion`) menggunakan metode pencarian sistematis (`GridSearchCV` atau `RandomizedSearchCV`).
-   - Mengevaluasi ulang model hasil penalaan parameter pada data uji.
-   - Menyimpan model terbaik: `tuning_classification.h5`.
-
----
-
-## 👥 Profil Klaster & Wawasan Bisnis
-
-Berdasarkan analisis deskriptif pada data hasil inverse (`data_clustering_inverse.csv`):
-
-| Klaster (`Target`) | Karakteristik Nasabah | Perilaku Transaksi | Strategi Rekomendasi Bisnis |
-| :---: | :--- | :--- | :--- |
-| **Cluster 0** | Nasabah usia produktif (Dewasa/Mapan), dominasi profesi Engineer/Doctor. | Frekuensi transaksi stabil, dominan kanal *Branch* dan *Online*, nominal moderat hingga tinggi. | Penawaran produk investasi jangka panjang, wealth management, dan upgrade limit kartu kredit. |
-| **Cluster 1** | Nasabah usia matang & pensiunan (*Senior/Retired*) serta sebagian profesional dengan saldo rekening besar. | Transaksi teratur, preferensi kanal *ATM* dan *Branch*, saldo rekening tinggi, durasi transaksi lebih panjang. | Pendekatan layanan nasabah prioritas, keamanan proteksi akun perbankan, dan produk dana pensiun. |
-| **Cluster 2** | Nasabah usia muda (*Student / Young Adult*) dengan saldo rekening pemula. | Transaksi rutin nominal kecil-menengah, preferensi kanal *Online / Mobile Banking*, frekuensi harian aktif. | Program promosi cashback transaksi online, kemudahan transaksi digital, dan produk tabungan mikro bebas biaya admin. |
-
----
-
-## 📈 Hasil Evaluasi Model
-
-Perbandingan performa model klasifikasi pada *Test Set*:
-
-| Model Klasifikasi | Akurasi | Presisi | Recall | F1-Score | Status |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Decision Tree (Baseline)** | Baseline | Baseline | Baseline | Baseline | Tersimpan (`decision_tree_model.h5`) |
-| **Model Eksplorasi** | - | - | - | - | Opsional (`explore_..._classification.h5`) |
-| **Tuned Model (Best Performance)** | **Tertinggi** | **Tertinggi** | **Tertinggi** | **Tertinggi** | Tersimpan (`tuning_classification.h5`) |
-
-> *Catatan: Nilai metrik numerik detail dapat dilihat langsung pada cell output evaluasi di notebook `[Klasifikasi]_Submission_Akhir_BMLP_Your_Name.ipynb`.*
-
----
-
-## 📦 Artefak Model & Dataset
-
-| Nama Berkas | Tipe | Deskripsi |
-| :--- | :---: | :--- |
-| `model_clustering.h5` | Model Binary | Model K-Means Clustering terlatih. |
-| `PCA_model_clustering.h5` | Model Binary | Model PCA untuk reduksi dimensi fitur klaster. |
-| `decision_tree_model.h5` | Model Binary | Model baseline Decision Tree Classifier. |
-| `tuning_classification.h5` | Model Binary | Model klasifikasi terbaik hasil hyperparameter tuning. |
-| `data_clustering.csv` | Dataset CSV | Data hasil *preprocessing* (terstandarisasi) beserta kolom `Target`. |
-| `data_clustering_inverse.csv` | Dataset CSV | Data klaster yang dikembalikan ke skala nilai & kategori asli. |
-
----
-
-## 💻 Panduan Instalasi & Menjalankan Proyek
-
-### 1. Prasyarat Lingkungan
-Pastikan Anda telah menginstal:
-- Python 3.8 atau versi yang lebih baru
-- Jupyter Notebook / JupyterLab / Google Colab
-- Git
-
-### 2. Kloning Repositori
 ```bash
-git clone https://github.com/YourUsername/Repository-Name.git
-cd Repository-Name
-```
-
-### 3. Buat dan Aktifkan Virtual Environment (Direkomendasikan)
-- **Windows (PowerShell)**:
-  ```powershell
-  python -m venv venv
-  .\venv\Scripts\Activate.ps1
-  ```
-- **macOS / Linux**:
-  ```bash
-  python3 -m venv venv
-  source venv/bin/activate
-  ```
-
-### 4. Instal Dependensi
-```bash
+python -m venv venv
+# Windows: .\venv\Scripts\Activate.ps1   |   Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-Atau instal pustaka utama secara langsung:
-```bash
-pip install pandas numpy scikit-learn matplotlib seaborn yellowbrick joblib jupyter
-```
-
-### 5. Menjalankan Notebook
-Jalankan Jupyter Notebook di terminal:
-```bash
 jupyter notebook
 ```
-Buka file secara berurutan:
-1. Jalankan `[Clustering]_Submission_Akhir_BMLP_Your_Name.ipynb` hingga menghasilkan `data_clustering.csv`.
-2. Jalankan `[Klasifikasi]_Submission_Akhir_BMLP_Your_Name.ipynb` untuk melatih dan mengevaluasi model klasifikasi.
 
----
+Jalankan notebook clustering terlebih dahulu hingga menghasilkan `data_clustering.csv`, lalu jalankan notebook klasifikasi.
 
-## 🛠️ Teknologi yang Digunakan
+## Teknologi
 
-- **Bahasa Pemrograman**: [Python 3](https://www.python.org/)
-- **Manipulasi & Analisis Data**: [Pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/)
-- **Machine Learning**: [Scikit-Learn](https://scikit-learn.org/) (`KMeans`, `PCA`, `DecisionTreeClassifier`, `StandardScaler`, `LabelEncoder`, `GridSearchCV`, dll.)
-- **Visualisasi & Diagnostik Model**: [Matplotlib](https://matplotlib.org/), [Seaborn](https://seaborn.pydata.org/), [Yellowbrick](https://www.scikit-yb.org/) (`KElbowVisualizer`)
-- **Penyimpanan Model**: [Joblib](https://joblib.readthedocs.io/)
+Python, pandas, NumPy, scikit-learn, Matplotlib, seaborn, Yellowbrick, joblib, dan Jupyter Notebook.
 
----
+## Penulis
 
-## ✅ Checklist Kriteria Submission
-
-Mengacu pada instruksi pada `Beberapa poin ini perlu diperhatika.txt`:
-
-- [x] Bahasa pemrograman utama menggunakan Python.
-- [x] Notebook clustering berformat `.ipynb` dengan seluruh output cell telah dieksekusi.
-- [x] Notebook klasifikasi berformat `.ipynb` dengan seluruh output cell telah dieksekusi.
-- [x] Model clustering mandatori tersimpan dalam format `.h5` (`model_clustering.h5`).
-- [x] Model klasifikasi mandatori Decision Tree tersimpan dalam format `.h5` (`decision_tree_model.h5`).
-- [x] Model opsional tersimpan (`PCA_model_clustering.h5` & `tuning_classification.h5`).
-- [x] Dataset hasil clustering tersimpan (`data_clustering.csv` & `data_clustering_inverse.csv`).
-- [x] Menjaga urutan eksekusi cell instruksi wajib di kedua notebook.
-- [x] Dokumentasi proyek lengkap dan terstruktur dalam `README.md`.
-
----
-
-## 📄 Lisensi & Kontribusi
-
-Proyek ini dibuat dan dipublikasikan di bawah lisensi [MIT License](LICENSE). Anda bebas menggunakan, memodifikasi, dan mendistribusikan kode ini untuk tujuan pembelajaran akademis maupun profesional.
-
-Jika Anda memiliki pertanyaan, saran perbaikan, atau ingin berdiskusi lebih lanjut, silakan buka *Issue* atau kirimkan *Pull Request*.
-
----
-⭐ *Jika repositori ini bermanfaat bagi Anda, jangan lupa berikan bintang (star) di GitHub!*
+**Gabriel Jel Blessly Aipassa** — [GitHub @BlesslyA](https://github.com/BlesslyA)
