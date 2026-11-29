@@ -99,7 +99,15 @@ Jalankan notebook clustering terlebih dahulu hingga menghasilkan `data_clusterin
 
 ## Teknologi
 
-Python, pandas, NumPy, scikit-learn, Matplotlib, seaborn, Yellowbrick, joblib, dan Jupyter Notebook.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/%F0%9F%93%88%20Matplotlib-11557C?style=for-the-badge)
+![seaborn](https://img.shields.io/badge/%F0%9F%8C%8A%20seaborn-4C72B0?style=for-the-badge)
+![Yellowbrick](https://img.shields.io/badge/%F0%9F%A7%B1%20Yellowbrick-C9A227?style=for-the-badge)
+![joblib](https://img.shields.io/badge/%F0%9F%92%BE%20joblib-6C757D?style=for-the-badge)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
 
 ## Penulis
 
